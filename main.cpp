@@ -7,7 +7,6 @@
 
 #include   <unistd.h>
 #include   <dirent.h>
-#include "config.h"
 #include "DefineHeader.h"
 #include "gpt.h"
 #include "RKLog.h"
@@ -3048,7 +3047,7 @@ bool handle_command(int argc, char *argv[], CRKScan *pScan) {
         usage();
         return true;
     } else if ((strcmp(strCmd.c_str(), "-V") == 0) || (strcmp(strCmd.c_str(), "--VERSION") == 0)) {
-        printf("rkdeveloptool ver %s\r\n", PACKAGE_VERSION);
+        printf("rkdeveloptool ver 1.32\r\n");
         return true;
     } else if (strcmp(strCmd.c_str(), "PACK") == 0) {//pack boot loader
         mergeBoot();
@@ -3314,13 +3313,13 @@ int main(int argc, char *argv[]) {
     strLogDir += "/log/";
     strConfigFile = szProgramDir;
     strConfigFile += "/config.ini";
-    if (opendir(strLogDir.c_str()) == NULL)
-#ifndef __MINGW32__
-        mkdir(strLogDir.c_str(), S_IRWXU | S_IRWXG | S_IROTH);
-#else
-    mkdir(strLogDir.c_str());
-#endif
-    g_pLogObject = new CRKLog(strLogDir.c_str(), "log", true);
+//    if (opendir(strLogDir.c_str()) == NULL)
+//#ifndef __MINGW32__
+//        mkdir(strLogDir.c_str(), S_IRWXU | S_IRWXG | S_IROTH);
+//#else
+//    mkdir(strLogDir.c_str());
+//#endif
+    g_pLogObject = new CRKLog(strLogDir.c_str(), "log", false);
 
     if (stat(strConfigFile.c_str(), &statBuf) < 0) {
         if (g_pLogObject) {
