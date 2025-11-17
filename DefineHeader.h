@@ -22,6 +22,12 @@
 #include <sstream>
 #include <algorithm>
 
+#define printf(...) do { \
+    printf(__VA_ARGS__); \
+    fflush(stdout); \
+    fflush(stderr); \
+} while(0)
+
 using namespace std;
 #ifndef __MINGW32__
 typedef unsigned char BYTE, *PBYTE;

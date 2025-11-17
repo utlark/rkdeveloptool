@@ -19,12 +19,19 @@ extern const char *szManufName[];
 CRKLog *g_pLogObject = NULL;
 CONFIG_ITEM_VECTOR g_ConfigItemVec;
 #define DEFAULT_RW_LBA 128
-#define CURSOR_MOVEUP_LINE(n) printf("%c[%dA", 0x1B, n)
-#define CURSOR_DEL_LINE printf("%c[2K", 0x1B)
-#define CURSOR_MOVE_HOME printf("%c[H", 0x1B)
-#define CURSOR_CLEAR_SCREEN printf("%c[2J", 0x1B)
-#define ERROR_COLOR_ATTR  printf("%c[30;41m", 0x1B);
-#define NORMAL_COLOR_ATTR  printf("%c[0m", 0x1B);
+//#define CURSOR_MOVEUP_LINE(n) printf("%c[%dA", 0x1B, n)
+//#define CURSOR_DEL_LINE printf("%c[2K", 0x1B)
+//#define CURSOR_MOVE_HOME printf("%c[H", 0x1B)
+//#define CURSOR_CLEAR_SCREEN printf("%c[2J", 0x1B)
+//#define ERROR_COLOR_ATTR  printf("%c[30;41m", 0x1B);
+//#define NORMAL_COLOR_ATTR  printf("%c[0m", 0x1B);
+
+#define CURSOR_MOVEUP_LINE(n)
+#define CURSOR_DEL_LINE
+#define CURSOR_MOVE_HOME
+#define CURSOR_CLEAR_SCREEN
+#define ERROR_COLOR_ATTR
+#define NORMAL_COLOR_ATTR
 
 extern UINT CRC_32(unsigned char *pData, UINT ulSize);
 
@@ -3280,6 +3287,9 @@ bool handle_command(int argc, char *argv[], CRKScan *pScan) {
 
 
 int main(int argc, char *argv[]) {
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    setvbuf(stderr, nullptr, _IONBF, 0);
+
     CRKScan *pScan = NULL;
     int ret;
     char szProgramProcPath[100];

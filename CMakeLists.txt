@@ -26,7 +26,6 @@ set(Os_Build_Options
         -Wl,--gc-sections
         -fdata-sections
         -ffunction-sections
-        -flto
 )
 
 target_compile_options(${TARGET_NAME} PRIVATE ${Os_Build_Options})
