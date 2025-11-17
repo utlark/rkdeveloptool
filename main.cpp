@@ -1742,11 +1742,12 @@ bool unpackBoot(char *path) {
     return ret;
 }
 
-bool download_boot(STRUCT_RKDEVICE_DESC &dev, char *szLoader) {
+bool download_boot(STRUCT_RKDEVICE_DESC &dev, const char *szLoader) {
     if (!check_device_type(dev, RKUSB_MASKROM))
         return false;
-    CRKImage *pImage = NULL;
-    CRKBoot *pBoot = NULL;
+
+    CRKImage *pImage = nullptr;
+    CRKBoot *pBoot = nullptr;
     bool bRet, bSuccess = false;
     int iRet;
 
@@ -1759,14 +1760,14 @@ bool download_boot(STRUCT_RKDEVICE_DESC &dev, char *szLoader) {
         return bSuccess;
     } else {
         pBoot = (CRKBoot *) pImage->m_bootObject;
-        CRKComm *pComm = NULL;
-        CRKDevice *pDevice = NULL;
+
+        CRKComm *pComm = nullptr;
+        CRKDevice *pDevice = nullptr;
 
         dev.emDeviceType = pBoot->SupportDevice;
         pComm = new CRKUsbComm(dev, g_pLogObject, bRet);
         if (!bRet) {
-            if (pImage)
-                delete pImage;
+            delete pImage;
             ERROR_COLOR_ATTR;
             printf("Creating Comm Object failed!");
             NORMAL_COLOR_ATTR;
@@ -1776,10 +1777,8 @@ bool download_boot(STRUCT_RKDEVICE_DESC &dev, char *szLoader) {
 
         pDevice = new CRKDevice(dev);
         if (!pDevice) {
-            if (pImage)
-                delete pImage;
-            if (pComm)
-                delete pComm;
+            delete pImage;
+            delete pComm;
             ERROR_COLOR_ATTR;
             printf("Creating device object failed!");
             NORMAL_COLOR_ATTR;
@@ -1799,10 +1798,8 @@ bool download_boot(STRUCT_RKDEVICE_DESC &dev, char *szLoader) {
         } else
             printf("Downloading bootloader failed!\r\n");
 
-        if (pImage)
-            delete pImage;
-        if (pDevice)
-            delete pDevice;
+        delete pImage;
+        delete pDevice;
     }
     return bSuccess;
 }
@@ -2114,20 +2111,21 @@ bool print_parameter(STRUCT_RKDEVICE_DESC &dev) {
 bool erase_flash(STRUCT_RKDEVICE_DESC &dev) {
     if (!check_device_type(dev, RKUSB_LOADER | RKUSB_MASKROM))
         return false;
-    CRKImage *pImage = NULL;
-    bool bRet, bSuccess = false;
+
     int iRet;
-    CRKScan *pScan = NULL;
+    CRKImage *pImage = nullptr;
+    bool bRet, bSuccess = false;
+
+    CRKScan *pScan = nullptr;
     pScan = new CRKScan();
     pScan->SetVidPid();
 
-    CRKComm *pComm = NULL;
-    CRKDevice *pDevice = NULL;
+    CRKComm *pComm = nullptr;
+    CRKDevice *pDevice = nullptr;
 
     pComm = new CRKUsbComm(dev, g_pLogObject, bRet);
     if (!bRet) {
-        if (pScan)
-            delete pScan;
+        delete pScan;
         ERROR_COLOR_ATTR;
         printf("Creating Comm Object failed!");
         NORMAL_COLOR_ATTR;
@@ -2137,10 +2135,8 @@ bool erase_flash(STRUCT_RKDEVICE_DESC &dev) {
 
     pDevice = new CRKDevice(dev);
     if (!pDevice) {
-        if (pComm)
-            delete pComm;
-        if (pScan)
-            delete pScan;
+        delete pComm;
+        delete pScan;
         ERROR_COLOR_ATTR;
         printf("Creating device object failed!");
         NORMAL_COLOR_ATTR;
@@ -2154,19 +2150,17 @@ bool erase_flash(STRUCT_RKDEVICE_DESC &dev) {
     printf("Starting to erase flash...\r\n");
     bRet = pDevice->GetFlashInfo();
     if (!bRet) {
-        if (pDevice)
-            delete pDevice;
-        if (pScan)
-            delete pScan;
+        delete pDevice;
+        delete pScan;
         ERROR_COLOR_ATTR;
         printf("Getting flash info from device failed!");
         NORMAL_COLOR_ATTR;
         printf("\r\n");
         return bSuccess;
     }
+
     iRet = pDevice->EraseAllBlocks();
-    if (pDevice)
-        delete pDevice;
+    delete pDevice;
 
     if (iRet == 0) {
         if (pScan) {
@@ -2174,6 +2168,7 @@ bool erase_flash(STRUCT_RKDEVICE_DESC &dev) {
             pScan->Wait(dev, RKUSB_MASKROM, dev.usVid, dev.usPid);
             delete pScan;
         }
+
         CURSOR_MOVEUP_LINE(1);
         CURSOR_DEL_LINE;
         bSuccess = true;
